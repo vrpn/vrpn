@@ -2346,6 +2346,7 @@ static int get_local_socket_name(char *local_host, size_t max_length,
     }
 
     vrpn_strncpynull(local_host, myIPstring, max_length);
+    vrpn_closeSocket(udp_socket);
     return ret;
 }
 
