@@ -2716,9 +2716,9 @@ int check_vrpn_cookie(const char *buffer)
     }
     if (strncmp(buffer, vrpn_MAGIC,
                 (bp == NULL ? vrpn_MAGICLEN : bp + 1 - buffer))) {
-        fprintf(stderr, "check_vrpn_cookie:  "
-                        "bad cookie (wanted '%s', got '%s'\n",
-                vrpn_MAGIC, buffer);
+        fprintf(stderr,
+                "check_vrpn_cookie: bad cookie (wanted '%s', got '%.*s')\n",
+                vrpn_MAGIC, static_cast<int>(vrpn_COOKIE_SIZE), buffer);
         return -1;
     }
 
@@ -2726,8 +2726,8 @@ int check_vrpn_cookie(const char *buffer)
         fprintf(stderr,
                 "check_vrpn_cookie(): "
                 "VRPN Note: minor version number doesn't match: (prefer '%s', "
-                "got '%s').  This is not normally a problem.\n",
-                vrpn_MAGIC, buffer);
+                "got '%.*s').  This is not normally a problem.\n",
+                vrpn_MAGIC, static_cast<int>(vrpn_COOKIE_SIZE), buffer);
         return 1;
     }
 
