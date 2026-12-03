@@ -6019,6 +6019,7 @@ void vrpn_Connection_IP::server_check_for_incoming_connections(
         if (d_endpoints.full()) {
             fprintf(stderr, "vrpn: Too many existing connections;  "
                             "ignoring request.\n");
+            vrpn_closeSocket(newSocket);
             return;
         }
 
@@ -6029,6 +6030,7 @@ void vrpn_Connection_IP::server_check_for_incoming_connections(
                 stderr,
                 "vrpn_Connection_IP::server_check_for_incoming_connections:\n"
                 "    Out of memory on new endpoint\n");
+            vrpn_closeSocket(newSocket);
             return;
         }
         endpoint->setConnection(this);
@@ -6071,6 +6073,7 @@ void vrpn_Connection_IP::server_check_for_incoming_connections(
                                 "connections:  "
                                 "Couldn't open incoming log file.\n");
                 connectionStatus = BROKEN;
+                vrpn_closeSocket(newSocket);
                 return;
             }
         }
