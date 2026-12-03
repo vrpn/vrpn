@@ -1412,7 +1412,7 @@ int vrpn_TypeDispatcher::doSystemCallbacksFor(vrpn_int32 type,
     if (type >= 0) {
         return 0;
     }
-    if (-type >= vrpn_CONNECTION_MAX_TYPES) {
+    if (type < -vrpn_CONNECTION_MAX_TYPES) {
         fprintf(stderr, "vrpn_TypeDispatcher::doSystemCallbacksFor:  "
                         "Illegal type %d.\n",
                 type);
@@ -1441,7 +1441,7 @@ int vrpn_TypeDispatcher::doSystemCallbacksFor(vrpn_HANDLERPARAM p,
     if (p.type >= 0) {
         return 0;
     }
-    if (-p.type >= vrpn_CONNECTION_MAX_TYPES) {
+    if (p.type < -vrpn_CONNECTION_MAX_TYPES) {
         fprintf(stderr, "vrpn_TypeDispatcher::doSystemCallbacksFor:  "
                         "Illegal type %d.\n",
                 p.type);
