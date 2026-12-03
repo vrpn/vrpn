@@ -1993,9 +1993,10 @@ int vrpn_noint_block_read_timeout(vrpn_SOCKET infile, char buffer[], size_t leng
         timeout2ptr = &timeout2;
         vrpn_gettimeofday(&start, NULL);         /* Find start time */
         stop = vrpn_TimevalSum(start, *timeout); /* Find stop time */
-    }
-    else {
+    } else {
         timeout2ptr = timeout;
+        stop.tv_sec = 0;
+        stop.tv_usec = 0;
     }
 
     size_t sofar = 0;/* How many we read so far */
