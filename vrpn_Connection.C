@@ -365,7 +365,7 @@ vrpn_int32 vrpn_TranslationTable::numEntries(void) const
 
 vrpn_int32 vrpn_TranslationTable::mapToLocalID(vrpn_int32 remote_id) const
 {
-    if ((remote_id < 0) || (remote_id > d_numEntries)) {
+    if ((remote_id < 0) || (remote_id >= d_numEntries)) {
 
 #ifdef VERBOSE2
         // This isn't an error!?  It happens regularly!?
@@ -397,6 +397,11 @@ vrpn_int32 vrpn_TranslationTable::addRemoteEntry(vrpn_CNAME name,
         fprintf(stderr, "vrpn_TranslationTable::addRemoteEntry:  "
                         "Too many entries in table (%d).\n",
                 d_numEntries);
+        return -1;
+    }
+    if (remote_id < 0) {
+        fprintf(stderr, "vrpn_TranslationTable::addRemoteEntry:  "
+                        "Remote ID %d is illegal!\n", remote_id);
         return -1;
     }
 
@@ -2699,9 +2704,14 @@ int check_vrpn_cookie(const char *buffer)
     // template.  (If there is no last '.' in our template, somebody's
     // modified this code to break the constraints above, and we just
     // use a maximally restrictive check.)
-    //   XXX This pointer arithmetic isn't completely safe.
 
-    bp = strrchr(buffer, '.');
+    bp = &buffer[vrpn_MAGICLEN - 1];
+    while ((bp >= buffer) && (*bp != '.')) {
+        bp--;
+    }
+    if (bp < buffer) {
+        bp = NULL;
+    }
     if (strncmp(buffer, vrpn_MAGIC,
                 (bp == NULL ? vrpn_MAGICLEN : bp + 1 - buffer))) {
         fprintf(stderr, "check_vrpn_cookie:  "
@@ -2736,9 +2746,14 @@ int check_vrpn_file_cookie(const char *buffer)
     // template.  (If there is no last '.' in our template, somebody's
     // modified this code to break the constraints above, and we just
     // use a maximally restrictive check.)
-    //   XXX This pointer arithmetic isn't completely safe.
 
-    bp = strrchr(buffer, '.');
+    bp = &buffer[vrpn_MAGICLEN - 1];
+    while ((bp >= buffer) && (*bp != '.')) {
+        bp--;
+    }
+    if (bp < buffer) {
+        bp = NULL;
+    }
     int majorComparison = strncmp(
         buffer, vrpn_MAGIC, (bp == NULL ? vrpn_MAGICLEN : bp + 1 - buffer));
     if (majorComparison > 0 ||
@@ -4470,9 +4485,14 @@ int vrpn_Endpoint::handle_type_message(void *userdata, vrpn_HANDLERPARAM p)
     vrpn_uint32 i;
     vrpn_int32 local_id;
 
-    if (static_cast<unsigned>(p.payload_len) > sizeof(vrpn_CNAME)) {
+    if (static_cast<size_t>(p.payload_len) > sizeof(vrpn_CNAME)) {
         fprintf(stderr, "vrpn: vrpn_Endpoint::handle_type_message:  "
                         "Type name too long\n");
+        return -1;
+    }
+    if (p.payload_len < sizeof(vrpn_int32)) {
+        fprintf(stderr, "vrpn: vrpn_Endpoint::handle_type_message:  "
+                        "Payload length too short\n");
         return -1;
     }
 
@@ -4545,6 +4565,11 @@ int vrpn_Endpoint::handle_sender_message(void *userdata, vrpn_HANDLERPARAM p)
     if (static_cast<size_t>(p.payload_len) > sizeof(vrpn_CNAME)) {
         fprintf(stderr, "vrpn: vrpn_Endpoint::handle_sender_message():Sender "
                         "name too long\n");
+        return -1;
+    }
+    if (p.payload_len < sizeof(vrpn_int32)) {
+        fprintf(stderr, "vrpn: vrpn_Endpoint::handle_sender_message():Payload "
+                        "length too short\n");
         return -1;
     }
 
