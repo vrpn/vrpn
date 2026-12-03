@@ -5204,6 +5204,10 @@ vrpn_int32 vrpn_Connection::register_sender(const char *name)
     }
 
     retval = d_dispatcher->addSender(name);
+    if (retval == -1)    {
+        fprintf(stderr, "vrpn_Connection::register_sender: Couldn't add sender %s\n", name);
+        return -1;
+    }
 
 #ifdef VERBOSE
     fprintf(stderr, "Packing sender description for %s, type %d.\n", name,
@@ -5230,8 +5234,7 @@ vrpn_int32 vrpn_Connection::register_message_type(const char *name)
 {
 
 #ifdef VERBOSE
-    fprintf(stderr, "vrpn_Connection::register_message_type:  "
-                    "%d type;  new name \"%s\"\n",
+    fprintf(stderr, "vrpn_Connection::register_message_type: %d type;  new name \"%s\"\n",
             d_dispatcher->numTypes(), name);
 #endif
 
@@ -5245,6 +5248,10 @@ vrpn_int32 vrpn_Connection::register_message_type(const char *name)
     }
 
     retval = d_dispatcher->addType(name);
+    if (retval == -1) {
+        fprintf(stderr, "vrpn_Connection::register_message_type: Couldn't add type %s\n", name);
+        return -1;
+    }
 
 // Pack the type description.
 // TCH 24 Jan 00 - Need to do this even if not connected so
