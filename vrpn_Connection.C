@@ -4411,8 +4411,9 @@ int vrpn_Endpoint::marshall_message(
     const char *buffer,      // Message payload
     vrpn_uint32 seqNo)       // Sequence number
 {
-    vrpn_uint32 ceil_len, header_len, total_len;
-    vrpn_uint32 curr_out = initial_out; // How many out total so far
+    uint32_t header_len;
+    size_t ceil_len, total_len;
+    size_t curr_out = initial_out; // How many out total so far
 
     // Compute the length of the message plus its padding to make it
     // an even multiple of vrpn_ALIGN bytes.
@@ -4481,7 +4482,7 @@ int vrpn_Endpoint::marshall_message(
     printf("Marshalled: len %d, ceil_len %d: '", len, ceil_len);
     printf("'\n");
 #endif
-    return curr_out - initial_out; // How many extra bytes we sent
+    return static_cast<int>(curr_out - initial_out); // How many extra bytes we sent
 }
 
 // static
