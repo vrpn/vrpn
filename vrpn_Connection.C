@@ -4303,6 +4303,11 @@ int vrpn_Endpoint_IP::getOneUDPMessage(char *inbuf_ptr, size_t inbuf_len)
     // Figure out how long the message body is, and how long it
     // is including any padding to make sure that it is a
     // multiple of vrpn_ALIGN bytes long.
+    if (len < header_len) {
+        fprintf(stderr, "vrpn_Endpoint::getOneUDPMessage: Message length %d is less than header length %d\n",
+                len, header_len);
+        return -1;
+    }
     payload_len = len - header_len;
     ceil_len = payload_len;
     if (ceil_len % vrpn_ALIGN) {
