@@ -3,6 +3,7 @@
 #include <stdio.h>                      // for fprintf, stderr, NULL
 #include <string.h>                     // for memset
 #include <math.h>                       // for fabs
+#include <stdint.h>                     // for uint8_t
 
 #include "vrpn_Vality.h"
 #include "vrpn_MessageMacros.h"         // for VRPN_MSG_INFO, VRPN_MSG_WARNING, VRPN_MSG_ERROR
