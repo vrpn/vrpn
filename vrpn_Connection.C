@@ -8,6 +8,7 @@
 #endif
 
 #include <stddef.h> // for size_t
+#include <stdint.h> // for uint32_t
 #include <stdio.h>  // for fprintf, stderr, NULL, etc
 #include <string.h> // for strlen, strcpy, memcpy, etc
 #ifndef _WIN32_WCE
