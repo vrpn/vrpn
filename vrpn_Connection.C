@@ -26,6 +26,7 @@
 
 #include "vrpn_Connection.h"
 #include <string>
+#include <limits>
 
 #ifndef min
 #define	min(a,b) ( (a) < (b) ? (a) : (b) )
