@@ -206,7 +206,7 @@ struct timeval;
 // proposed strategy handles both partial major version compatibility as well
 // as accidental partial minor version incompatibility.
 //
-const char *vrpn_MAGIC = (const char *)"vrpn: ver. 07.40";
+const char *vrpn_MAGIC = (const char *)"vrpn: ver. 07.41";
 const char *vrpn_FILE_MAGIC = (const char *)"vrpn: ver. 04.00";
 const int vrpn_MAGICLEN = 16; // Must be a multiple of vrpn_ALIGN bytes!
 
@@ -4762,9 +4762,25 @@ int vrpn_Connection::handle_log_message(void *userdata, vrpn_HANDLERPARAM p)
     vrpn_int32 inNameLen, outNameLen;
     const char **bp = &p.buffer;
 
-    // TCH 16 Feb 01
+    // The message must hold both lengths and both NULL-terminated names.
+    // The lengths come from the remote side, so check them against the
+    // payload before using them as offsets.
+    const vrpn_int32 lengthsSize = static_cast<vrpn_int32>(2 * sizeof(vrpn_int32));
+    if (p.payload_len < lengthsSize + 2) {
+        fprintf(stderr, "vrpn_Connection::handle_log_message: Payload length too short\n");
+        return -1;
+    }
+
     vrpn_unbuffer(bp, &inNameLen);
     vrpn_unbuffer(bp, &outNameLen);
+
+    const vrpn_int32 nameBytes = p.payload_len - lengthsSize - 2;
+    if ((inNameLen < 0) || (outNameLen < 0) ||
+          (inNameLen > nameBytes) || (outNameLen > nameBytes - inNameLen) ||
+          ((*bp)[inNameLen] != '\0') || ((*bp)[inNameLen + 1 + outNameLen] != '\0')) {
+        fprintf(stderr, "vrpn_Connection::handle_log_message: Invalid log file name length\n");
+        return -1;
+    }
 
     // must deal properly with only opening one log file
     //  the log message contains "" (an empty string) if
