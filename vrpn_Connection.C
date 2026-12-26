@@ -206,7 +206,7 @@ struct timeval;
 // proposed strategy handles both partial major version compatibility as well
 // as accidental partial minor version incompatibility.
 //
-const char *vrpn_MAGIC = (const char *)"vrpn: ver. 07.41";
+const char *vrpn_MAGIC = (const char *)"vrpn: ver. 07.42";
 const char *vrpn_FILE_MAGIC = (const char *)"vrpn: ver. 04.00";
 const int vrpn_MAGICLEN = 16; // Must be a multiple of vrpn_ALIGN bytes!
 
@@ -4272,7 +4272,7 @@ int vrpn_Endpoint_IP::getOneUDPMessage(char *inbuf_ptr, size_t inbuf_len)
     vrpn_int32 header[5];
     struct timeval time;
     vrpn_int32 sender, type;
-    vrpn_uint32 len, payload_len, ceil_len;
+    vrpn_uint32 len;
     int retval;
 
     // Read and parse the header
@@ -4309,30 +4309,35 @@ int vrpn_Endpoint_IP::getOneUDPMessage(char *inbuf_ptr, size_t inbuf_len)
                 len, header_len);
         return -1;
     }
-    payload_len = len - header_len;
-    ceil_len = payload_len;
-    if (ceil_len % vrpn_ALIGN) {
-        ceil_len += vrpn_ALIGN - ceil_len % vrpn_ALIGN;
-    }
+    const size_t payload_size = static_cast<size_t>(len - header_len);
+    const size_t padding = (vrpn_ALIGN - payload_size % vrpn_ALIGN) % vrpn_ALIGN;
+    const size_t available = inbuf_len - header_len;
 
-    // Make sure we received enough to cover the entire payload
-    if (header_len + ceil_len > (vrpn_uint32)inbuf_len) {
-        fprintf(stderr, "vrpn_Endpoint::getOneUDPMessage:  Can't read payload");
+    if (payload_size > available || padding > available - payload_size) {
+        // Reject: declared payload or its padding is not in the received
+        // buffer.
+        fprintf(stderr, "vrpn_Endpoint::getOneUDPMessage: Can't read payload\n");
         return -1;
     }
 
-    if (d_inLog->logIncomingMessage(payload_len, time, type, sender,
+    if (d_inLog->logIncomingMessage(payload_size, time, type, sender,
                                     inbuf_ptr)) {
-        fprintf(stderr, "Couldn't log incoming message.!\n");
+        fprintf(stderr, "Couldn't log incoming message\n");
         return -1;
     }
 
-    retval = dispatch(type, sender, time, payload_len, inbuf_ptr);
+    if (payload_size > std::numeric_limits<vrpn_uint32>::max()) {
+        fprintf(stderr,
+                "vrpn_Endpoint::getOneUDPMessage: Payload size %zu exceeds vrpn_uint32 max\n",
+                payload_size);
+        return -1;
+    }
+    retval = dispatch(type, sender, time, static_cast<vrpn_uint32>(payload_size), inbuf_ptr);
     if (retval) {
         return -1;
     }
 
-    return ceil_len + header_len;
+    return static_cast<vrpn_uint32>(header_len + payload_size + padding);
 }
 
 int vrpn_Endpoint::dispatch(vrpn_int32 type, vrpn_int32 sender, timeval time,
